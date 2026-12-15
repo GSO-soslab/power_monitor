@@ -7,7 +7,7 @@ PowerMonitor::PowerMonitor() : Node("power_monitor_node")
 
     // setup sensor
     voltage_ = std::make_shared<MCP3424>(&voltage_param_);
-    // current_ = std::make_shared<MCP3424>(&current_param_);
+    current_ = std::make_shared<MCP3424>(&current_param_);
 
     // setup the ros
     timer_ = this->create_wall_timer( 
@@ -21,7 +21,7 @@ void PowerMonitor::CallbackTimer()
 {
     // Get the voltage 
     auto voltage_data = voltage_->readVoltage() / voltage_ratio_;
-    // auto current_data = ( current_->readVoltage() / current_ratio_ - current_offset_ ) / current_scale_;
+    auto current_data = ( current_->readVoltage() / current_ratio_ - current_offset_ ) / current_scale_;
     //! DEBUG:
     // RCLCPP_INFO(this->get_logger(), "voltage: %f!", voltage_data);
     // RCLCPP_INFO(this->get_logger(), "current: %f!", current_data);
@@ -30,7 +30,7 @@ void PowerMonitor::CallbackTimer()
     std_msgs::msg::Float32MultiArray message;
     message.data.resize(2);
     message.data[0] = voltage_data;
-    message.data[1] = 0.0;
+    message.data[1] = current_data;
     publisher_->publish(message);
 
     // Monitor the voltage
